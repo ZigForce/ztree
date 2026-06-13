@@ -10,6 +10,10 @@ pub fn main(init: std.process.Init) !void {
     var stdout_file_writer: Io.File.Writer = .init(.stdout(), io, &stdout_buffer);
     const stdout_writer = &stdout_file_writer.interface;
 
-    try ztree.entry(stdout_writer);
+    var args = init.minimal.args.iterate();
+
+    const exit_code = try ztree.entry(stdout_writer, &args);
     try stdout_writer.flush();
+
+    std.process.exit(exit_code);
 }
