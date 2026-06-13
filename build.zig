@@ -5,10 +5,17 @@ pub fn build(b: *std.Build) void {
 
     const optimize = b.standardOptimizeOption(.{});
 
-    const mod = b.addModule("ztree", .{
-        .root_source_file = b.path("src/root.zig"),
+    const opts = b.addOptions();
+    opts.addOption([]const u8, "ztree_version", "0.0.1-dev");
 
+    const opts_mod = opts.createModule();
+
+    const mod = b.addModule("ztree", .{
+        .root_source_file = b.path("src/cli/entry.zig"),
         .target = target,
+        .imports = &.{
+            .{ .name = "build_options", .module = opts_mod },
+        },
     });
 
     const exe = b.addExecutable(.{
