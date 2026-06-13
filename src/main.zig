@@ -16,7 +16,7 @@ pub fn main(init: std.process.Init) !void {
     var stdout_file_writer: Io.File.Writer = .init(.stdout(), io, &stdout_buffer);
     const stdout_writer = &stdout_file_writer.interface;
 
-    const io_manager = IoManager{
+    const io_manager: IoManager = .{
         .io = init.io,
         .stdout = stdout_writer,
         .stderr = stderr_writer,
