@@ -1,0 +1,17 @@
+.{
+    .name = .ztree,
+
+    .version = "0.0.1",
+
+    .fingerprint = 0xe33a8eb340c1c3d1,
+
+    .minimum_zig_version = "0.16.0",
+
+    .dependencies = .{},
+
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+    },
+}
