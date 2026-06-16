@@ -5,7 +5,7 @@ pub fn build(b: *std.Build) void {
     const optimize = b.standardOptimizeOption(.{});
 
     const opts = b.addOptions();
-    opts.addOption([]const u8, "ztree_version", "0.0.1-dev");
+    opts.addOption([]const u8, "ztree_version", "0.1.0-dev");
 
     const opts_mod = opts.createModule();
 
