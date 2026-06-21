@@ -7,11 +7,13 @@ const Checker = @import("../utils/checkers.zig");
 const Help = @import("commands/help.zig");
 const version = @import("commands/version.zig").version;
 
-const walk = @import("../core/walker.zig").walk;
 const ProcessFlags = @import("../utils/ProcessFlags.zig");
 const IoManager = @import("../utils/IoManager.zig").IoManager;
 
-pub fn entry(io_manager: IoManager, args: *std.process.Args.Iterator) !u8 {
+const Node = @import("../core/structs/Node.zig");
+const tree = @import("../core/tree.zig").tree;
+
+pub fn entry(allocator: std.mem.Allocator, io_manager: IoManager, args: *std.process.Args.Iterator) !u8 {
     var path: []const u8 = ".";
 
     var process_flags: ProcessFlags = .{
@@ -52,6 +54,24 @@ pub fn entry(io_manager: IoManager, args: *std.process.Args.Iterator) !u8 {
         break;
     }
 
-    try walk(io_manager, process_flags, path);
+    var node_tree = std.ArrayList(Node).empty;
+    defer {
+        for (node_tree.items) |node| {
+            freeNode(allocator, node);
+        }
+        node_tree.deinit(allocator);
+    }
+
+    try tree(allocator, io_manager, process_flags, &node_tree, path);
     return 0;
+}
+
+fn freeNode(allocator: std.mem.Allocator, node: Node) void {
+    allocator.free(node.name);
+    if (node.children) |children| {
+        for (children) |child| {
+            freeNode(allocator, child);
+        }
+        allocator.free(children);
+    }
 }
