@@ -9,8 +9,9 @@ const version = @import("commands/version.zig").version;
 
 const walk = @import("../core/walker.zig").walk;
 const ProcessFlags = @import("../utils/ProcessFlags.zig");
+const IoManager = @import("../utils/IoManager.zig").IoManager;
 
-pub fn entry(io_manager: anytype, args: *std.process.Args.Iterator) !u8 {
+pub fn entry(io_manager: IoManager, args: *std.process.Args.Iterator) !u8 {
     var path: []const u8 = ".";
 
     var process_flags: ProcessFlags = .{
@@ -22,14 +23,20 @@ pub fn entry(io_manager: anytype, args: *std.process.Args.Iterator) !u8 {
     while (args.next()) |arg| {
         // -h, --help
         if (Checker.flagEquals(arg, &.{ "-h", "--help" })) {
-            try Help.help(io_manager.stdout);
+            Help.help(io_manager.stdout) catch |err| {
+                std.log.info("The command you used: < -h | --help > encountered an issue", .{});
+                return err;
+            };
             return 0;
         }
 
         // -V, --version
         // the version command is treated as '-V' in uppercase because '-v' is already reserved for the future for '--verbose'
         if (Checker.flagEquals(arg, &.{ "-V", "--version" })) {
-            try version(io_manager.stdout);
+            version(io_manager.stdout) catch |err| {
+                std.log.info("The command you used: < -v| --version > encountered an issue.", .{});
+                return err;
+            };
             return 0;
         }
 

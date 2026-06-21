@@ -2,6 +2,7 @@ const std = @import("std");
 const Io = std.Io;
 
 const IoManager = @import("utils/IoManager.zig");
+const WalkerError = @import("core/walker.zig").WalkerError;
 
 const cli = @import("cli/entry.zig");
 
@@ -24,7 +25,14 @@ pub fn main(init: std.process.Init) !void {
 
     var args = init.minimal.args.iterate();
 
-    const exit_code = try cli.entry(io_manager, &args);
+    const exit_code = cli.entry(io_manager, &args) catch |err| {
+        // if the error was not handled by the switch in entry()
+        if (err != WalkerError.Handled) {
+            stderr_writer.print("ztree: unexpexted error: {s}\n", .{@errorName(err)}) catch {};
+        }
+        stderr_writer.flush() catch {};
+        std.process.exit(1);
+    };
     try stdout_writer.flush();
 
     std.process.exit(exit_code);
