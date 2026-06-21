@@ -34,6 +34,7 @@ pub fn tree(allocator: std.mem.Allocator, io_manager: IoManger, process_flag: Pr
 
     var iter = dir.iterate();
 
+    // create tree
     while (try iter.next(io_manager.io)) |entry| {
         if (!process_flag.show_all and std.mem.startsWith(u8, entry.name, ".")) continue;
 
@@ -58,5 +59,27 @@ pub fn tree(allocator: std.mem.Allocator, io_manager: IoManger, process_flag: Pr
                 .children = null,
             });
         }
+    }
+}
+
+pub fn walk(io_manager: IoManger, node_tree: []const Node, ident_level: *usize) !void {
+    for (node_tree) |node| {
+        try ident(io_manager, ident_level.*);
+        if (node.node_type == .directory) {
+            try io_manager.stdout.print("└── {s}\n", .{node.name});
+            if (node.children) |children| {
+                ident_level.* += 1;
+                try walk(io_manager, children, ident_level);
+                ident_level.* -= 1;
+            }
+        } else {
+            try io_manager.stdout.print("├── {s}\n", .{node.name});
+        }
+    }
+}
+
+fn ident(io_manager: IoManger, ident_level: usize) !void {
+    for (0..ident_level) |_| {
+        try io_manager.stdout.print("    ", .{});
     }
 }

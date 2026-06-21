@@ -2,7 +2,7 @@ const std = @import("std");
 const Io = std.Io;
 
 const IoManager = @import("utils/IoManager.zig");
-const WalkerError = @import("core/tree.zig").WalkerError;
+const WalkerError = @import("core/TreeCore.zig").WalkerError;
 
 const cli = @import("cli/entry.zig");
 

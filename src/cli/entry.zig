@@ -11,7 +11,7 @@ const ProcessFlags = @import("../utils/ProcessFlags.zig");
 const IoManager = @import("../utils/IoManager.zig").IoManager;
 
 const Node = @import("../core/structs/Node.zig");
-const tree = @import("../core/tree.zig").tree;
+const TreeCore = @import("../core/TreeCore.zig");
 
 pub fn entry(allocator: std.mem.Allocator, io_manager: IoManager, args: *std.process.Args.Iterator) !u8 {
     var path: []const u8 = ".";
@@ -62,7 +62,11 @@ pub fn entry(allocator: std.mem.Allocator, io_manager: IoManager, args: *std.pro
         node_tree.deinit(allocator);
     }
 
-    try tree(allocator, io_manager, process_flags, &node_tree, path);
+    try TreeCore.tree(allocator, io_manager, process_flags, &node_tree, path);
+    try io_manager.stdout.print(".\n", .{});
+    var ident_level: usize = 0;
+    try TreeCore.walk(io_manager, node_tree.items, &ident_level);
+    try io_manager.stdout.flush();
     return 0;
 }
 
