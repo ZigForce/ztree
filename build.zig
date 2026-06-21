@@ -7,6 +7,7 @@ pub fn build(b: *std.Build) void {
     const opts = b.addOptions();
     opts.addOption([]const u8, "ztree_version", "0.1.0-dev");
 
+
     const opts_mod = opts.createModule();
 
     const mod = b.addModule("ztree", .{
