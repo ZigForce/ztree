@@ -1,6 +1,6 @@
 const std = @import("std");
 
-const IoManager = @This();
+pub const IoManager = @This();
 
 io: std.Io,
 
