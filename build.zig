@@ -6,8 +6,6 @@ pub fn build(b: *std.Build) void {
 
     const opts = b.addOptions();
     opts.addOption([]const u8, "ztree_version", "0.1.0-dev");
-
-
     const opts_mod = opts.createModule();
 
     const mod = b.addModule("ztree", .{
@@ -30,7 +28,6 @@ pub fn build(b: *std.Build) void {
             },
         }),
     });
-
     b.installArtifact(exe);
 
     const run_step = b.step("run", "Run the app");
@@ -41,4 +38,20 @@ pub fn build(b: *std.Build) void {
     if (b.args) |args| {
         run_cmd.addArgs(args);
     }
+
+    const test_mod = b.createModule(.{
+        .root_source_file = b.path("src/main.zig"),
+        .target = target,
+        .imports = &.{
+            .{ .name = "build_options", .module = opts_mod },
+        },
+    });
+
+    const tests = b.addTest(.{
+        .root_module = test_mod,
+    });
+
+    const run_tests = b.addRunArtifact(tests);
+    const test_step = b.step("test", "Run unit tests");
+    test_step.dependOn(&run_tests.step);
 }

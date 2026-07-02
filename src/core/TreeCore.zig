@@ -1,4 +1,5 @@
 const std = @import("std");
+
 const IoManger = @import("../utils/IoManager.zig");
 const ProcessFlags = @import("../utils/ProcessFlags.zig");
 
@@ -82,4 +83,29 @@ fn ident(io_manager: IoManger, ident_level: usize) !void {
     for (0..ident_level) |_| {
         try io_manager.stdout.print("    ", .{});
     }
+}
+
+// fn sort(allocator: std.mem.Allocator, node_tree: []const tree) ![]const Node {
+//     const temp_array = try std.ArrayList(Node).initCapacity(allocator, node_tree.len);
+
+//     return error.a;
+// }
+
+test "bubble sort ordena corretamente" {
+    var arr = [_]u8{ 1, 5, 8, 23, 5, 6, 54, 63, 12, 23, 34, 45 };
+    const expected = [_]u8{ 1, 5, 5, 6, 8, 12, 23, 23, 34, 45, 54, 63 };
+
+    var i: usize = 0;
+    while (i < arr.len) : (i += 1) {
+        var j: usize = i + 1;
+        while (j < arr.len) : (j += 1) {
+            if (arr[i] > arr[j]) {
+                const temp = arr[i];
+                arr[i] = arr[j];
+                arr[j] = temp;
+            }
+        }
+    }
+
+    try std.testing.expectEqualSlices(u8, &expected, &arr);
 }
