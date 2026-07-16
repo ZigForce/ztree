@@ -24,8 +24,9 @@ pub fn main(init: std.process.Init) !void {
     };
 
     var args = init.minimal.args.iterate();
+    const path: []const u8 = ".";
 
-    const exit_code = cli.entry(io_manager, &args) catch |err| {
+    const exit_code = cli.entry(io_manager, &args, path) catch |err| {
         // if the error was not handled by the switch in entry()
         if (err != WalkerError.Handled) {
             stderr_writer.print("ztree: unexpexted error: {s}\n", .{@errorName(err)}) catch {};

@@ -3,12 +3,14 @@
 A minimal implementation of the tree command in Zig.
 
 ## Installation
+
 ### Building from source
 
 ##### Requeriments:
+
 - zig 0.16.0
 
-####  Clone
+#### Clone
 
 ```bash
 git clone https://codeberg.org/ZigForce/ztree
@@ -23,6 +25,13 @@ zig build
 
 > the final binary will be in zig-out/bin/ztree
 
+#### Tests
+
+```bash
+zig build test
+```
+
+> runs build for testing and shows failing tests if there is any. run with `--summary all` flag to see the test results.
 
 ## Usage
 
